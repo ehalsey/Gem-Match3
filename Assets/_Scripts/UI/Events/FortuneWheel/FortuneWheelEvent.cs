@@ -56,9 +56,10 @@ namespace _Scripts.UI.Events
         }
         private void InitializeEventData()
         {
-            if (File.Exists(_eventFolderPath+_eventJsonName+Extension))
+            string eventDataPath = GetEventDataPath();
+            if (File.Exists(eventDataPath+_eventJsonName+Extension))
             {
-                _fortuneWheelEventData = SaveManager.Instance.LoadFromJson<FortuneWheelEventData>(_eventFolderPath+_eventJsonName+Extension);
+                _fortuneWheelEventData = SaveManager.Instance.LoadFromJson<FortuneWheelEventData>(eventDataPath+_eventJsonName+Extension);
             }
             else
             {
@@ -68,7 +69,10 @@ namespace _Scripts.UI.Events
                     eventStartUnixTime = DateTimeOffset.Now.ToUnixTimeSeconds(),
                     eventDuration = DateTimeOffset.Now.ToUnixTimeSeconds() + EventDuration
                 };
-                SaveManager.Instance.SaveToJson(_fortuneWheelEventData, _eventFolderPath+_eventJsonName);
+                // Ensure directory exists for builds
+                if (!Directory.Exists(eventDataPath))
+                    Directory.CreateDirectory(eventDataPath);
+                SaveManager.Instance.SaveToJson(_fortuneWheelEventData, eventDataPath+_eventJsonName);
             }
             _eventData= _fortuneWheelEventData;
         }
@@ -108,7 +112,10 @@ namespace _Scripts.UI.Events
             }
             _isSpinning = true;
             _fortuneWheelEventData.userSpinAmount--;
-            SaveManager.Instance.SaveToJson(_fortuneWheelEventData, _eventFolderPath+_eventJsonName);
+            string eventDataPath = GetEventDataPath();
+            if (!Directory.Exists(eventDataPath))
+                Directory.CreateDirectory(eventDataPath);
+            SaveManager.Instance.SaveToJson(_fortuneWheelEventData, eventDataPath+_eventJsonName);
             remainingSpinText.text = ":" + _fortuneWheelEventData.userSpinAmount;
             float randomChance = UnityEngine.Random.Range(0, 100);
             int prizeIndex = 0;
@@ -138,12 +145,18 @@ namespace _Scripts.UI.Events
                 await HandleExtraSpinReward(rotateIndex, prizes[rotateIndex].Amount);
                 await UniTask.Delay(400);
                 _isSpinning = false;
-                SaveManager.Instance.SaveToJson(_fortuneWheelEventData, _eventFolderPath+_eventJsonName);
+                string eventDataPath = GetEventDataPath();
+                if (!Directory.Exists(eventDataPath))
+                    Directory.CreateDirectory(eventDataPath);
+                SaveManager.Instance.SaveToJson(_fortuneWheelEventData, eventDataPath+_eventJsonName);
                 return;
             }
             await UniTask.WhenAll( HandleProgressBar(prizes[rotateIndex].Amount), MoveHorseshoe(rotateIndex, 8));
             await UniTask.Delay(400);
-            SaveManager.Instance.SaveToJson(_currentRewardData, _eventFolderPath+_eventRewardJsonName);
+            string eventDataPath2 = GetEventDataPath();
+            if (!Directory.Exists(eventDataPath2))
+                Directory.CreateDirectory(eventDataPath2);
+            SaveManager.Instance.SaveToJson(_currentRewardData, eventDataPath2+_eventRewardJsonName);
             _isSpinning = false;
         }
         private async UniTask MoveHorseshoe(int rotateIndex, int amount)

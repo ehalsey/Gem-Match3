@@ -1,5 +1,7 @@
-﻿using Sirenix.OdinInspector;
+using Sirenix.OdinInspector;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace _Scripts.Data_Classes
@@ -12,6 +14,7 @@ namespace _Scripts.Data_Classes
         public CellType[,] CellTypeMatrix;
         public Sprite Sprite;
 
+#if UNITY_EDITOR
         [Button]
         public void ResetCells()
         {

@@ -26,8 +26,7 @@ namespace Scripts
         {
             Debug.Log("[SceneController] Awake() called");
             base.Awake();
-            Debug.Log("[SceneController] Loading MainMenuScene (scene index 1)...");
-            SceneManager.LoadScene(1);
+            // Don't auto-load any scene - let the build start with MainMenuScene (index 0)
         }
 
         private void OnEnable()

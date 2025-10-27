@@ -188,11 +188,14 @@ public class ObjectPool : Singleton<ObjectPool>
             IBoardItem boardItem = pool[itemID].Pop().GetComponent<IBoardItem>();
 
             boardItem.Transform.position = position;
+            boardItem.Transform.localScale = new Vector3(2f, 2f, 1f); // Scale gems 2x
             boardItem.Transform.gameObject.SetActive(true);
             boardItem.Board = board;
             return boardItem;
         }
         GameObject Item = Instantiate(prefab, position, prefab.transform.rotation);
+        Item.transform.position = position;
+        Item.transform.localScale = new Vector3(2f, 2f, 1f); // Scale gems 2x
         Item.SetActive(true);
         IBoardItem newBoardItem = Item.GetComponent<IBoardItem>();
         newBoardItem.Board = board;

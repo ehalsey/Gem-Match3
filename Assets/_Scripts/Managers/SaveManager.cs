@@ -19,12 +19,32 @@ public class SaveManager : PersistentSingleton<SaveManager>,ITimeDependent
     [SerializeField] private List<int> _boosterIdsToInitialize;
     [SerializeField] private List<int> _powerUpIdsToInitialize;
     [SerializeField] private int _initialBoosterCount = 10;
-    private readonly string eventDataFolder = "Assets/Data/Events/";
-    private readonly string levelDataFolder = "Assets/Data/Levels/";
-    private readonly string gameDataPath = "Assets/Data/General/GameData";
-    private readonly string userDataPath = "Assets/Data/General/UserData";
+    private string eventDataFolder => GetDataPath("Events");
+    private string levelDataFolder => GetDataPath("Levels");
+    private string gameDataPath => GetPersistentDataPath("GameData");
+    private string userDataPath => GetPersistentDataPath("UserData");
     private readonly string eventDataName = "MainEvent";
     private readonly string Extension = ".json";
+
+    // Helper method to get correct path for read-only data (levels, events)
+    private string GetDataPath(string subfolder)
+    {
+#if UNITY_EDITOR
+        return $"Assets/Data/{subfolder}/";
+#else
+        return System.IO.Path.Combine(Application.streamingAssetsPath, "Data", subfolder) + System.IO.Path.DirectorySeparatorChar;
+#endif
+    }
+
+    // Helper method to get correct path for read-write data (user saves)
+    private string GetPersistentDataPath(string fileName)
+    {
+#if UNITY_EDITOR
+        return $"Assets/Data/General/{fileName}";
+#else
+        return System.IO.Path.Combine(Application.persistentDataPath, fileName);
+#endif
+    }
     private UserData _userData;
     private GameData _gameData;
     private EventData mainEventData;

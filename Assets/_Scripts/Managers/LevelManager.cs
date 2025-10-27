@@ -104,10 +104,12 @@ namespace _Scripts.Managers
                 }
                 _moveCount = _levelData.MoveCount;
             }
-            Vector3 boardInitialOffset= new Vector3(3f, transform.position.y, transform.position.z);
+            // Center the board vertically for the camera
+            Vector3 boardInitialOffset= new Vector3(-0.3f, -4.5f, transform.position.z);
 
             initialXPos = transform.position.x;
             transform.position=boardInitialOffset;
+
             await InGameUIManager.Instance.HandleGoalAndPowerUpUI(_goalCounts,_moveCount);
             await HandleBoardAnimation();
         }

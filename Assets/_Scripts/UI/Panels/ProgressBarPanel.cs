@@ -37,6 +37,20 @@ namespace _Scripts.UI.Panels
         protected string _eventJsonName = "";
         protected const string Extension = ".json";
 
+        // Helper method to get correct path for event data
+        protected string GetEventDataPath()
+        {
+#if UNITY_EDITOR
+            return _eventFolderPath;
+#else
+            // In builds, extract folder name from Assets/Data/XXX/ format
+            string folderName = _eventFolderPath.Replace("Assets/Data/", "").TrimEnd('/');
+            if (string.IsNullOrEmpty(folderName))
+                return Application.persistentDataPath + System.IO.Path.DirectorySeparatorChar;
+            return System.IO.Path.Combine(Application.persistentDataPath, folderName) + System.IO.Path.DirectorySeparatorChar;
+#endif
+        }
+
         protected virtual void Awake()
         {
             InitializeReward();
@@ -50,14 +64,18 @@ namespace _Scripts.UI.Panels
         }
         private void InitializeReward()
         {
-            if(File.Exists(_eventFolderPath+_eventRewardJsonName+Extension))
+            string eventDataPath = GetEventDataPath();
+            if(File.Exists(eventDataPath+_eventRewardJsonName+Extension))
             {
-                _currentRewardData = SaveManager.Instance.LoadFromJson<EventRewardData>(_eventFolderPath+_eventRewardJsonName+Extension);
+                _currentRewardData = SaveManager.Instance.LoadFromJson<EventRewardData>(eventDataPath+_eventRewardJsonName+Extension);
             }
             else
             {
                 _currentRewardData = possibleRewards[UnityEngine.Random.Range(0, possibleRewards.Count)];
-                SaveManager.Instance.SaveToJson(_currentRewardData, _eventFolderPath+_eventRewardJsonName);
+                // Ensure directory exists for builds
+                if (!Directory.Exists(eventDataPath))
+                    Directory.CreateDirectory(eventDataPath);
+                SaveManager.Instance.SaveToJson(_currentRewardData, eventDataPath+_eventRewardJsonName);
                 Debug.LogError("File not found at path: "+_eventRewardJsonName);
             }
 
@@ -126,7 +144,11 @@ namespace _Scripts.UI.Panels
                 _eventData.eventProgressCount = excessAmount;
                 await IncreaseValueAndFillBar(0, 1f);
             }
-            SaveManager.Instance.SaveToJson(_eventData, _eventFolderPath+_eventJsonName);
+            string eventDataPath = GetEventDataPath();
+            // Ensure directory exists for builds
+            if (!Directory.Exists(eventDataPath))
+                Directory.CreateDirectory(eventDataPath);
+            SaveManager.Instance.SaveToJson(_eventData, eventDataPath+_eventJsonName);
         }
         private async UniTask IncreaseValueAndFillBar(int lastProgress, float duration)
         {

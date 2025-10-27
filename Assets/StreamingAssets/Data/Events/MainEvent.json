@@ -1,0 +1,8 @@
+{
+    "$id": 0,
+    "$type": "0|_Scripts.Data_Classes.EventData, Assembly-CSharp",
+    "eventGoalID": 0,
+    "eventStartUnixTime": 1719075893,
+    "eventDuration": 9999999,
+    "eventProgressCount": 30
+}

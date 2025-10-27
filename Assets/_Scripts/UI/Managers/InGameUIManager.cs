@@ -24,9 +24,9 @@ public class InGameUIManager : Singleton<InGameUIManager>
     private Dictionary<int,int> _goalIndexDictionary=new Dictionary<int, int>();
     private Dictionary<int, int> _goalIDGoalCountDictionary;
     private const int MovesAndGoalsYStart = 900;
-    private const int MovesAndGoalsYEnd = 410;
-    private const int BoosterAndSettingsYStart = -370;
-    private const int BoosterAndSettingsYEnd = -150;
+    private const int MovesAndGoalsYEnd = 520;
+    private const int BoosterAndSettingsYStart = -600;
+    private const int BoosterAndSettingsYEnd = -200;
     private const int StretchAmount = 100;
 
     private bool isDisabled;
@@ -59,6 +59,11 @@ public class InGameUIManager : Singleton<InGameUIManager>
         _goalIDGoalCountDictionary = goalIDGoalCountDictionary;
         _moveCount = moveCount;
         InitializeGaolsAndMoveCount();
+
+        // Keep UI at normal scale
+        boosterAndSettingsPanel.localScale = new Vector3(1f, 1f, 1f);
+        movesAndGoalsPanel.localScale = new Vector3(1f, 1f, 1f);
+
         boosterAndSettingsPanel.anchoredPosition = new Vector2(boosterAndSettingsPanel.anchoredPosition.x, BoosterAndSettingsYStart);
         movesAndGoalsPanel.anchoredPosition = new Vector2(movesAndGoalsPanel.anchoredPosition.x, MovesAndGoalsYStart);
         await UniTask.Delay(200);
