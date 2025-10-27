@@ -27,7 +27,8 @@ namespace Scripts
             if(IsExploding||!IsActive)
                 return;
             _isExploding = true;
-            AudioManager.Instance.PlaySFX(SFXClips.TNTSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.TNTSound);
             EventManager.Instance.Broadcast(GameEvents.AddActionToHandle, Position, _itemID, -1);
             OnRemove();
         }

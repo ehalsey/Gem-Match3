@@ -24,6 +24,7 @@ public class PostProcessingManager : MonoBehaviour
     }
     private void OnEnable()
     {
+        if (EventManager.Instance == null) return;
         EventManager.Instance.AddHandler(GameEvents.OnCloseBloom, BloomClose);
         EventManager.Instance.AddHandler(GameEvents.OnOpenBloom, BloomOpen);
     }

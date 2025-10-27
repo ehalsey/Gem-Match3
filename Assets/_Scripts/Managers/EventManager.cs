@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Rimaethon.Scripts.Utility;
+using UnityEngine;
 
 namespace Rimaethon.Scripts.Managers
 {
@@ -10,6 +11,12 @@ namespace Rimaethon.Scripts.Managers
         private readonly Dictionary<GameEvents, HashSet<Action<object>>> _actionHandlersWithOneArg = new();
         private readonly Dictionary<GameEvents, HashSet<Action<object, object>>> _actionHandlersWithTwoArgs = new();
         private readonly Dictionary<GameEvents, HashSet<Action<object, object, object>>> _actionHandlersWithThreeArgs = new();
+
+        protected override void Awake()
+        {
+            Debug.Log("[EventManager] Awake() called - EventManager instance created");
+            base.Awake();
+        }
 
         public void AddHandler(GameEvents gameEvent, Action handler)
         {

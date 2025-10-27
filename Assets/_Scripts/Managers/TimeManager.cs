@@ -28,7 +28,10 @@ namespace _Scripts.Managers
 
         private void OnDisable()
         {
-            _cancellationTokenSource.Cancel();
+            if (_cancellationTokenSource != null)
+            {
+                _cancellationTokenSource.Cancel();
+            }
         }
 
         private async UniTask TikTak(CancellationToken cancellationToken)

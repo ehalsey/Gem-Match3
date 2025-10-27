@@ -9,7 +9,8 @@ namespace Scripts
             if(_isExploding)
                 return;
             _isExploding = true;
-            AudioManager.Instance.PlaySFX(SFXClips.StoneBreakingSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.StoneBreakingSound);
             EventManager.Instance.Broadcast(GameEvents.AddActionToHandle,_position,_itemID,0);
         }
     }

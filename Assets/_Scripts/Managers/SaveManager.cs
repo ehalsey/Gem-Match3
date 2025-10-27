@@ -9,6 +9,8 @@ using Rimaethon.Scripts.Managers;
 using Rimaethon.Scripts.Utility;
 using Sirenix.Serialization;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 //Get and Set Methods in this class are just for testing purposes. In a real game, these methods should be server authoritative .
 public class SaveManager : PersistentSingleton<SaveManager>,ITimeDependent
@@ -35,11 +37,55 @@ public class SaveManager : PersistentSingleton<SaveManager>,ITimeDependent
     public int currentLevelToStartIfExists;
 #endif
 
+    protected override void Awake()
+    {
+        Debug.Log("[SaveManager] Awake() called");
+        base.Awake();
+
+        // Ensure EventSystem exists for UI input to work
+        var existingEventSystem = FindObjectOfType<EventSystem>();
+        if (existingEventSystem == null)
+        {
+            Debug.Log("[SaveManager] No EventSystem found, creating one...");
+            GameObject eventSystemObj = new GameObject("EventSystem");
+            eventSystemObj.AddComponent<EventSystem>();
+            var inputModule = eventSystemObj.AddComponent<InputSystemUIInputModule>();
+            inputModule.AssignDefaultActions();
+            DontDestroyOnLoad(eventSystemObj);
+            Debug.Log("[SaveManager] EventSystem created with InputSystemUIInputModule!");
+        }
+        else
+        {
+            Debug.Log("[SaveManager] EventSystem already exists: " + existingEventSystem.name);
+            // Check if it has the correct input module
+            var inputModule = existingEventSystem.GetComponent<InputSystemUIInputModule>();
+            if (inputModule == null)
+            {
+                Debug.LogWarning("[SaveManager] EventSystem is using wrong InputModule! Adding InputSystemUIInputModule...");
+                inputModule = existingEventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+                inputModule.AssignDefaultActions();
+            }
+            else if (inputModule.point == null || inputModule.point.action == null)
+            {
+                Debug.LogWarning("[SaveManager] InputSystemUIInputModule point action is NULL in Awake! Assigning defaults...");
+                inputModule.AssignDefaultActions();
+                Debug.Log("[SaveManager] Assigned default actions in Awake");
+            }
+        }
+    }
+
     private void OnEnable()
     {
+        Debug.Log("[SaveManager] OnEnable() called");
         CheckAndCreateData();
+        if (EventManager.Instance == null)
+        {
+            Debug.LogWarning("[SaveManager] EventManager.Instance is null in OnEnable, skipping event handler registration");
+            return;
+        }
         EventManager.Instance.AddHandler(GameEvents.OnGameSceneLoaded, CheckAndCreateData);
         EventManager.Instance.AddHandler(GameEvents.OnMenuSceneLoaded, CheckAndCreateData);
+        Debug.Log("[SaveManager] Event handlers registered");
     }
 
     private void OnDisable()
@@ -51,6 +97,63 @@ public class SaveManager : PersistentSingleton<SaveManager>,ITimeDependent
 
     private void CheckAndCreateData()
     {
+        Debug.Log("[SaveManager] CheckAndCreateData() called");
+
+        // Ensure EventSystem exists for UI input to work (only create once)
+        var existingEventSystem = FindObjectOfType<EventSystem>();
+        if (existingEventSystem == null)
+        {
+            Debug.Log("[SaveManager] Creating EventSystem in CheckAndCreateData...");
+            GameObject eventSystemObj = new GameObject("EventSystem");
+            eventSystemObj.AddComponent<EventSystem>();
+            var inputModule = eventSystemObj.AddComponent<InputSystemUIInputModule>();
+            inputModule.AssignDefaultActions();
+            DontDestroyOnLoad(eventSystemObj);
+            Debug.Log("[SaveManager] EventSystem created with InputSystemUIInputModule!");
+        }
+        else
+        {
+            // Check if it has the correct input module
+            var inputModule = existingEventSystem.GetComponent<InputSystemUIInputModule>();
+            if (inputModule == null)
+            {
+                Debug.LogWarning("[SaveManager] EventSystem missing InputSystemUIInputModule! Adding it now...");
+                var oldModule = existingEventSystem.GetComponent<StandaloneInputModule>();
+                if (oldModule != null)
+                {
+                    Destroy(oldModule);
+                    Debug.Log("[SaveManager] Removed old StandaloneInputModule");
+                }
+                inputModule = existingEventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+                inputModule.AssignDefaultActions();
+                Debug.Log("[SaveManager] Added InputSystemUIInputModule with default actions to EventSystem");
+            }
+            else
+            {
+                // Check if point action is configured (this is critical for mouse input!)
+                if (inputModule.point == null || inputModule.point.action == null)
+                {
+                    Debug.LogWarning("[SaveManager] InputSystemUIInputModule point action is NULL! Fixing...");
+                    inputModule.AssignDefaultActions();
+                    Debug.Log("[SaveManager] Assigned default actions to InputSystemUIInputModule");
+
+                    // Verify it worked
+                    if (inputModule.point != null && inputModule.point.action != null)
+                    {
+                        Debug.Log("[SaveManager] SUCCESS - Point action is now configured!");
+                    }
+                    else
+                    {
+                        Debug.LogError("[SaveManager] FAILED - Point action is still NULL after AssignDefaultActions!");
+                    }
+                }
+                else
+                {
+                    Debug.Log("[SaveManager] EventSystem InputSystemUIInputModule is properly configured");
+                }
+            }
+        }
+
         if (!File.Exists(userDataPath+Extension))
         {
             InitializeUserData();

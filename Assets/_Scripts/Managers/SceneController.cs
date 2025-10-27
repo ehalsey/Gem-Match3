@@ -24,14 +24,22 @@ namespace Scripts
 
         protected override void Awake()
         {
+            Debug.Log("[SceneController] Awake() called");
             base.Awake();
+            Debug.Log("[SceneController] Loading MainMenuScene (scene index 1)...");
             SceneManager.LoadScene(1);
-            
-            
         }
+
         private void OnEnable()
         {
+            Debug.Log("[SceneController] OnEnable() called");
             SceneManager.sceneUnloaded += OnSceneLoaded;
+
+            if (EventManager.Instance == null)
+            {
+                Debug.LogWarning("[SceneController] EventManager.Instance is null in OnEnable!");
+                return;
+            }
 
             EventManager.Instance.AddHandler(GameEvents.OnLevelButtonPressed, SwitchToGameScene);
             EventManager.Instance.AddHandler<int>(GameEvents.OnBoosterUsed, AddBoostersUsed);
@@ -57,11 +65,13 @@ namespace Scripts
 
         private void OnSceneLoaded(Scene arg0)
         {
+            Debug.Log("[SceneController] Scene loaded: " + arg0.name + " (index: " + arg0.buildIndex + ")");
             GC.Collect();
         }
-    
+
         private void HandleRestart()
         {
+            Debug.Log("[SceneController] HandleRestart() called");
             CollectedItems.Clear();
             IsLevelCompleted = false;
             SceneManager.LoadScene(2);
@@ -70,6 +80,7 @@ namespace Scripts
 
         private void OnDisable()
         {
+            Debug.Log("[SceneController] OnDisable() called");
             SceneManager.sceneUnloaded -= OnSceneLoaded;
 
             if (EventManager.Instance == null) return;
@@ -81,12 +92,13 @@ namespace Scripts
             EventManager.Instance.RemoveHandler(GameEvents.OnReturnToMainMenu, () =>
             {
                 SceneManager.LoadScene(0);
-                
+
             });
         }
 
         private void SwitchToGameScene()
         {
+            Debug.Log("[SceneController] SwitchToGameScene() called - LEVEL BUTTON WAS CLICKED!");
             SceneManager.LoadScene(2);
         }
         public List<int> GetBoostersUsedThisLevel()

@@ -20,17 +20,32 @@ namespace DefaultNamespace
 
         void Start()
         {
-
-            UnityInitializer.AttachToGameObject(gameObject);
-            AmazonS3Config s3Config = new AmazonS3Config();
-            s3Config.RegionEndpoint = Amazon.RegionEndpoint.EUCentral1;
-            S3Client = new AmazonS3Client("", "", s3Config);
+            try
+            {
+                UnityInitializer.AttachToGameObject(gameObject);
+                AmazonS3Config s3Config = new AmazonS3Config();
+                s3Config.RegionEndpoint = Amazon.RegionEndpoint.EUCentral1;
+                S3Client = new AmazonS3Client("", "", s3Config);
+                Debug.Log("Attached unity initializer to Remote Content Manager");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Failed to initialize AWS Remote Content Manager. Remote content features will be disabled. Error: " + e.Message);
+                S3Client = null;
+                // Disable this component to prevent AWS SDK from spamming errors
+                this.enabled = false;
+            }
         }
 
 
         [Button]
         public void  ListAllLevelsInServer()
         {
+            if (S3Client == null)
+            {
+                Debug.LogWarning("S3Client is not initialized. Cannot list levels from server.");
+                return;
+            }
             ListObjectsV2Request listObjectsRequest = new ListObjectsV2Request()
             {
                 BucketName = S3BucketName
@@ -57,7 +72,12 @@ namespace DefaultNamespace
         [Button]
         public void GetAllLevelsFromServer()
         {
-             ListAllLevelsInServer();
+            if (S3Client == null)
+            {
+                Debug.LogWarning("S3Client is not initialized. Cannot get levels from server.");
+                return;
+            }
+            ListAllLevelsInServer();
             foreach (var levelName in LevelNames)
             {
                 if (File.Exists(pathToSave + levelName))
@@ -104,6 +124,11 @@ namespace DefaultNamespace
         }
         public async UniTask ListBuckets()
         {
+            if (S3Client == null)
+            {
+                Debug.LogWarning("S3Client is not initialized. Cannot list buckets.");
+                return;
+            }
             ListBucketsRequest listBucketsV2Request = new ListBucketsRequest();
             S3Client.ListBucketsAsync(listBucketsV2Request,(responseObject) =>
                                                            {

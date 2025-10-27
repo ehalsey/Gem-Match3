@@ -18,12 +18,20 @@ namespace Rimaethon.Runtime.UI
         private bool _hasNewLevel;
         private void OnEnable()
         {
+            Debug.Log("[LevelPanel] OnEnable() called");
             _startLevelButton.onClick.AddListener(InitializeLevel);
             _openLevelPanelButton.onClick.AddListener(OpenPanel);
+            Debug.Log("[LevelPanel] Button listeners added");
+            if (EventManager.Instance == null)
+            {
+                Debug.LogWarning("[LevelPanel] EventManager.Instance is null in OnEnable");
+                return;
+            }
             EventManager.Instance.AddHandler(GameEvents.OnLevelDownloaded, HandleLevelButton);
         }
         private void OnDisable()
         {
+            Debug.Log("[LevelPanel] OnDisable() called");
             _startLevelButton.onClick.RemoveAllListeners();
             _openLevelPanelButton.onClick.RemoveAllListeners();
             if(EventManager.Instance!=null)
@@ -31,11 +39,14 @@ namespace Rimaethon.Runtime.UI
         }
         private void Awake()
         {
-           HandleLevelButton();
+            Debug.Log("[LevelPanel] Awake() called");
+            HandleLevelButton();
         }
         private void HandleLevelButton()
         {
+            Debug.Log("[LevelPanel] HandleLevelButton() called");
             _hasNewLevel = SaveManager.Instance.HasNewLevel();
+            Debug.Log("[LevelPanel] HasNewLevel: " + _hasNewLevel);
             if (!_hasNewLevel)
             {
                 levelButtonText.color = Color.grey;
@@ -52,13 +63,27 @@ namespace Rimaethon.Runtime.UI
         }
         private void InitializeLevel()
         {
-            EventManager.Instance.Broadcast(GameEvents.OnLevelButtonPressed);
+            Debug.Log("[LevelPanel] InitializeLevel() called - START LEVEL BUTTON CLICKED!");
+            if (EventManager.Instance != null)
+            {
+                EventManager.Instance.Broadcast(GameEvents.OnLevelButtonPressed);
+                Debug.Log("[LevelPanel] OnLevelButtonPressed event broadcasted");
+            }
+            else
+            {
+                Debug.LogError("[LevelPanel] Cannot broadcast OnLevelButtonPressed - EventManager.Instance is null!");
+            }
         }
         private void OpenPanel()
         {
+            Debug.Log("[LevelPanel] OpenPanel() called - LEVEL ICON BUTTON CLICKED!");
             if(!_hasNewLevel)
+            {
+                Debug.Log("[LevelPanel] No new level available, panel not opened");
                 return;
+            }
             _panel.SetActive(true);
+            Debug.Log("[LevelPanel] Level panel opened");
         }
         private void ClosePanel()
         {

@@ -15,6 +15,7 @@ namespace _Scripts.UI.Panels
         protected override void OnEnable()
         {
             base.OnEnable();
+            if (EventManager.Instance == null) return;
             EventManager.Instance.AddHandler(GameEvents.OnCoinAmountChanged, UpdateCoinAmount);
         }
 

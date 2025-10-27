@@ -18,12 +18,14 @@ namespace Scripts
                 _spriteRenderer.sprite = _lightGrassSprite;
                 isDarkGrassExploded = true;
                 _isExploding = false;
-                AudioManager.Instance.PlaySFX(SFXClips.BushSound);
+                if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                    AudioManager.Instance.PlaySFX(SFXClips.BushSound);
             }
             else
             {
                 int random = Random.Range(0, 1);
-                AudioManager.Instance.PlaySFX(random == 1 ? SFXClips.BushSound : SFXClips.GrassSound);
+                if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                    AudioManager.Instance.PlaySFX(random == 1 ? SFXClips.BushSound : SFXClips.GrassSound);
                 EventManager.Instance.Broadcast(GameEvents.AddActionToHandle,_position,_itemID-1,0);
                 OnRemove();
             }

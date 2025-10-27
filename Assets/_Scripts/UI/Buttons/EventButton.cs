@@ -14,6 +14,7 @@ namespace _Scripts.UI.Buttons
         protected override void OnEnable()
         {
             base.OnEnable();
+            if (EventManager.Instance == null) return;
             EventManager.Instance.AddHandler(GameEvents.OnEventCurrencyAmountChanged, UpdateEventCurrencyAmount);
         }
         protected override void OnDisable()

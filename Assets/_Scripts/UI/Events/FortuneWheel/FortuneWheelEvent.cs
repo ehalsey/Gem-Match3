@@ -32,6 +32,7 @@ namespace _Scripts.UI.Events
     Nullable<int> someInt = null;
         private void OnEnable()
         {
+            if (EventManager.Instance == null) return;
             EventManager.Instance.AddHandler(GameEvents.OnEventCurrencyAmountChanged, ChangeAmount);
             button.onClick.AddListener(SpinWheel);
         }

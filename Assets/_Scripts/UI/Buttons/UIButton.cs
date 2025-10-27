@@ -55,7 +55,8 @@ namespace Rimaethon.Runtime.UI
         {
             ScaleDownTween.Kill();
             ScaleUpTween.Kill();
-            AudioManager.Instance.PlaySFX(SFXClips.UIButtonSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash if AudioManager not set up
+                AudioManager.Instance.PlaySFX(SFXClips.UIButtonSound);
             RectTransform.localScale = OriginalScale;
         }
 

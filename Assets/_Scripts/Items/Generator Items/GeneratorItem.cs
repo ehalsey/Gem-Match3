@@ -26,7 +26,8 @@ namespace Scripts.Generator_Items
                 return;
             DoJumpAndShake();
             EventManager.Instance.Broadcast(GameEvents.AddActionToHandle, _position,_itemID,0);
-            AudioManager.Instance.PlaySFX(SFXClips.MailBoxSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.MailBoxSound);
         }
 
         private void DoJumpAndShake()

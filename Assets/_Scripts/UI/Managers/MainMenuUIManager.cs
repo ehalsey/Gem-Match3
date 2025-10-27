@@ -44,22 +44,44 @@ namespace Rimaethon.Runtime.UI
 
         private void Awake()
         {
+            Debug.Log("[MainMenuUIManager] Awake() called");
             _graphicRaycaster = GetComponent<GraphicRaycaster>();
+            Debug.Log("[MainMenuUIManager] GraphicRaycaster: " + (_graphicRaycaster != null ? "Found" : "NULL"));
+
+            // IMPORTANT: Ensure GraphicRaycaster starts enabled so UI is immediately clickable
+            if (_graphicRaycaster != null)
+            {
+                _graphicRaycaster.enabled = true;
+                Debug.Log("[MainMenuUIManager] GraphicRaycaster force-enabled in Awake");
+            }
         }
 
         private void OnDisable()
         {
-            _graphicRaycaster.enabled = false;
+            Debug.Log("[MainMenuUIManager] OnDisable() called");
+            if (_graphicRaycaster != null)
+                _graphicRaycaster.enabled = false;
         }
 
         private async void Start()
         {
+            Debug.Log("[MainMenuUIManager] Start() called");
             //This line took a while to figure out
             Canvas.ForceUpdateCanvases();
+            Debug.Log("[MainMenuUIManager] Starting UI animation...");
             await HandleCoolUIAnimation();
+            Debug.Log("[MainMenuUIManager] UI animation complete, enabling GraphicRaycaster");
             _graphicRaycaster.enabled = true;
-            if(!SceneController.Instance.IsLevelCompleted)
+
+            Debug.Log("[MainMenuUIManager] Checking SceneController - IsLevelCompleted: " +
+                (SceneController.Instance != null ? SceneController.Instance.IsLevelCompleted.ToString() : "SceneController is NULL"));
+
+            if(SceneController.Instance == null || !SceneController.Instance.IsLevelCompleted)
+            {
+                Debug.Log("[MainMenuUIManager] Level not completed, skipping star effect");
                 return;
+            }
+            if (EventManager.Instance == null) return;
             EventManager.Instance.Broadcast(GameEvents.OnPlayerInputLock);
             InitializeStarEffect();
             await MoveStarEffectToTarget();

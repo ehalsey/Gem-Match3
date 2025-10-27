@@ -86,7 +86,8 @@ namespace _Scripts.Managers.Matching
                 Cell cell=_board.Cells[pos.x,pos.y];
                 cell.BoardItem.OnMatch();
             }
-            AudioManager.Instance.PlaySFX(SFXClips.MatchItemExplodeSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.MatchItemExplodeSound);
             IBoardItem item = _board.GetItem(matchedItems[0]);
             EventManager.Instance.Broadcast<Vector3,int,int>(GameEvents.OnMainEventGoalMatch,item.Transform.position,item.ItemID,matchedItems.Count);
         }
@@ -121,7 +122,8 @@ namespace _Scripts.Managers.Matching
                 cell.BoardItem.OnRemove();
             }
 
-            AudioManager.Instance.PlaySFX(SFXClips.MatchSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.MatchSound);
             IBoardItem item = _board.GetItem(mergeVector2IntPos);
             EventManager.Instance.Broadcast<Vector3,int,int>(GameEvents.OnMainEventGoalMatch,item.Transform.position,item.ItemID,matchData.Matches.Count);
             EventManager.Instance.Broadcast(GameEvents.AddItemToAddToBoard, mergeVector2IntPos, (int)matchData.MatchType);

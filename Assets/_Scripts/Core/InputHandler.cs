@@ -86,7 +86,8 @@ namespace _Scripts.Core
             item2.IsSwapping = true;
             item1.SwappingFrom = pos1;
             item2.SwappingFrom = pos2;
-            AudioManager.Instance.PlaySFX(SFXClips.SwapForward);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(SFXClips.SwapForward);
 
             if(item1.IsBooster&&item2.IsBooster)
             {
@@ -119,7 +120,8 @@ namespace _Scripts.Core
                 bool swap2 = _matchChecker.CheckMatch(pos2);
                 if (!swap1 && !swap2)
                 {
-                    AudioManager.Instance.PlaySFX(SFXClips.SwapBackWardSound);
+                    if (AudioManager.Instance != null) // FIX: Null check
+                        AudioManager.Instance.PlaySFX(SFXClips.SwapBackWardSound);
                     await UniTask.WhenAll(MoveItemAsync(item1.Transform,LevelGrid.Instance.GetCellCenterLocalVector2(pos1),swap_duration),MoveItemAsync(item2.Transform,LevelGrid.Instance.GetCellCenterLocalVector2(pos2),swap_duration));
                     SwapItems(pos1,pos2);
                 }

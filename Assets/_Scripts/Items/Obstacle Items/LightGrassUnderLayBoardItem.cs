@@ -13,7 +13,8 @@ namespace Scripts
             _isExploding= true;
             int random = Random.Range(0, 1);
             EventManager.Instance.Broadcast(GameEvents.AddActionToHandle,_position,_itemID,0);
-            AudioManager.Instance.PlaySFX(random == 1 ? SFXClips.BushSound : SFXClips.GrassSound);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                AudioManager.Instance.PlaySFX(random == 1 ? SFXClips.BushSound : SFXClips.GrassSound);
             OnRemove();
         }
     }

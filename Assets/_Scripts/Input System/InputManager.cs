@@ -27,11 +27,13 @@ namespace Scripts
         }
         private void OnEnable()
         {
+            if (_playerInputs == null) return;
             _playerInputs.Enable();
             _playerInputs.Player.Click.started +=OnTouch;
             _playerInputs.Player.Click.canceled += OnRelease;
             _playerInputs.Player.Drag.performed+= OnDrag;
 
+            if (EventManager.Instance == null) return;
             EventManager.Instance.AddHandler(GameEvents.OnPlayerInputLock, OnPlayerInputLock);
             EventManager.Instance.AddHandler(GameEvents.OnPlayerInputUnlock, OnPlayerInputUnlock);
             EventManager.Instance.AddHandler(GameEvents.OnBoardLock, OnBoardLock);
@@ -39,6 +41,7 @@ namespace Scripts
         }
         private void OnDisable()
         {
+            if (_playerInputs == null) return;
             _playerInputs.Disable();
             _playerInputs.Player.Click.started -=OnTouch;
             _playerInputs.Player.Drag.performed-= OnDrag;
@@ -82,6 +85,7 @@ namespace Scripts
         }
         private void OnTouch(InputAction.CallbackContext context)
         {
+            if (_mainCamera == null || EventManager.Instance == null) return;
             _clickPos = _mainCamera.ScreenToWorldPoint(_playerInputs.Player.Drag.ReadValue<Vector2>());
             EventManager.Instance.Broadcast(GameEvents.OnScreenTouch, _clickPos);
             if(_isMainMenu) return;
@@ -92,6 +96,7 @@ namespace Scripts
         }
        private void OnRelease(InputAction.CallbackContext context)
         {
+            if (EventManager.Instance == null) return;
             if(_isMainMenu) return;
             if (_isBoardLocked) return;
             if (_isDragging)
@@ -110,6 +115,7 @@ namespace Scripts
             if(_isMainMenu) return;
             if (_isBoardLocked) return;
             if (!_isDragging) return;
+            if (_mainCamera == null || EventManager.Instance == null) return;
             _dragPos = _mainCamera.ScreenToWorldPoint(_playerInputs.Player.Drag.ReadValue<Vector2>());
             float xDiff = _dragPos.x- _clickPos.x  ;
             float yDiff =_dragPos.y-_clickPos.y ;
