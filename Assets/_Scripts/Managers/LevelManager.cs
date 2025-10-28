@@ -37,14 +37,37 @@ namespace _Scripts.Managers
         private float _spriteMaskYOffsetForAdditionalHeight=0.5f;
         private int normalWidth=8;
         private float _boardXOffsetForAdditionalWidth=0.25f;
+        private bool _isActiveInstance = false; // Track if this is the active instance
 
         private void OnEnable()
         {
+            // Don't register events yet - wait for Start() to confirm we're the active instance
+            Debug.Log("[LevelManager] OnEnable() called");
+        }
+
+        private void RegisterEventHandlers()
+        {
+            Debug.Log("[LevelManager] Registering event handlers for active instance");
             EventManager.Instance.AddHandler<Vector2Int,int>(GameEvents.OnItemExplosion, HandleItemExplosion);
             EventManager.Instance.AddHandler<int>(GameEvents.OnMoveCountChanged, HandleMoveCount);
         }
         private void OnDisable()
         {
+            Debug.Log("[LevelManager] OnDisable() called - deactivating instance");
+            _isActiveInstance = false; // Mark as inactive immediately
+            UnregisterEventHandlers();
+        }
+
+        private void OnDestroy()
+        {
+            Debug.Log("[LevelManager] OnDestroy() called - final cleanup");
+            _isActiveInstance = false; // Mark as inactive
+            UnregisterEventHandlers();
+        }
+
+        private void UnregisterEventHandlers()
+        {
+            Debug.Log("[LevelManager] Unregistering event handlers");
             if(EventManager.Instance==null)
                 return;
             EventManager.Instance.RemoveHandler<Vector2Int,int>(GameEvents.OnItemExplosion, HandleItemExplosion);
@@ -53,8 +76,25 @@ namespace _Scripts.Managers
 
         private void Start()
         {
+            Debug.Log("[LevelManager] Start() called - activating as primary instance");
+            _isActiveInstance = true; // Mark this as the active instance
+
+            // Reset all state for level retry
+            _boards.Clear();
+            _goalPositions.Clear();
+            _goalCounts.Clear();
+            ItemsGettingMatchedByLightBall.Clear();
+            isLevelCompleted = false;
+            DoesBoardHasThingsToDo = false;
+
             _levelData=SaveManager.Instance.GetCurrentLevelData();
             _isLevelSet = true;
+            _moveCount = _levelData.MoveCount; // Explicitly set move count here
+            Debug.Log($"[LevelManager] Move count set to: {_moveCount}");
+
+            // Register event handlers AFTER we're confirmed as active instance
+            RegisterEventHandlers();
+
             InitializeLevel().Forget();
         }
         //Actually It would be better to have a specified logic for where to put Cloche or user added boosters but it is not in the scope of this project
@@ -103,15 +143,19 @@ namespace _Scripts.Managers
                     }
                 }
                 _moveCount = _levelData.MoveCount;
+                Debug.Log($"[LevelManager] Move count loaded from level data: {_moveCount}");
             }
             // Center the board vertically for the camera
-            Vector3 boardInitialOffset= new Vector3(-0.3f, -4.5f, transform.position.z);
+            Vector3 boardInitialOffset= new Vector3(-0.6f, -4.2f, transform.position.z);
 
             initialXPos = transform.position.x;
             transform.position=boardInitialOffset;
 
+            Debug.Log($"[LevelManager] About to show UI with move count: {_moveCount}");
             await InGameUIManager.Instance.HandleGoalAndPowerUpUI(_goalCounts,_moveCount);
+            Debug.Log($"[LevelManager] UI displayed, starting board animation");
             await HandleBoardAnimation();
+            Debug.Log($"[LevelManager] Board animation complete, level ready to play with {_moveCount} moves");
         }
         private async UniTask HandleBoardAnimation()
         {
@@ -139,8 +183,21 @@ namespace _Scripts.Managers
 
         private void HandleMoveCount(int valueToAdd)
         {
+            if (!_isActiveInstance)
+            {
+                Debug.LogWarning($"[LevelManager] HandleMoveCount called on INACTIVE instance (moveCount: {_moveCount}) - IGNORING");
+                return;
+            }
+
+            Debug.Log($"[LevelManager] HandleMoveCount called on ACTIVE instance - valueToAdd: {valueToAdd}, current _moveCount: {_moveCount}");
             _moveCount+=valueToAdd;
-            if (_moveCount > 0) return;
+            Debug.Log($"[LevelManager] After change - new _moveCount: {_moveCount}");
+            if (_moveCount > 0)
+            {
+                Debug.Log($"[LevelManager] Moves remaining: {_moveCount}, continuing game");
+                return;
+            }
+            Debug.LogWarning($"[LevelManager] No moves left! (_moveCount: {_moveCount}) - triggering level end sequence");
             EventManager.Instance.Broadcast(GameEvents.OnPlayerInputLock);
             EventManager.Instance.Broadcast(GameEvents.OnBoardLock);
             WaitForBoardToFinish().Forget();
@@ -169,6 +226,13 @@ namespace _Scripts.Managers
         }
         private void HandleItemExplosion(Vector2Int pos,int itemID)
         {
+            if (!_isActiveInstance)
+            {
+                Debug.LogWarning($"[LevelManager] HandleItemExplosion called on INACTIVE instance - IGNORING");
+                return;
+            }
+
+            Debug.Log($"[LevelManager] HandleItemExplosion - itemID: {itemID} at pos: {pos}");
             if (_goalCounts.ContainsKey(itemID))
             {
                 IBoardItem boardItem;
@@ -208,10 +272,18 @@ namespace _Scripts.Managers
         private bool CheckForLevelCompletion()
         {
             if(isLevelCompleted)
+            {
+                Debug.Log("[LevelManager] CheckForLevelCompletion - already completed");
                 return true;
-            if (_goalCounts.Values.All(count => count == 0))
+            }
+
+            bool allGoalsComplete = _goalCounts.Values.All(count => count == 0);
+            Debug.Log($"[LevelManager] CheckForLevelCompletion - All goals complete: {allGoalsComplete}, Goal counts: {string.Join(", ", _goalCounts.Select(kvp => $"{kvp.Key}={kvp.Value}"))}");
+
+            if (allGoalsComplete)
             {
                 isLevelCompleted = true;
+                Debug.Log("[LevelManager] Level COMPLETED! Triggering completion sequence");
                 HandleCompletion().Forget();
                 return true;
             }

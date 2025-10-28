@@ -36,8 +36,10 @@ namespace Rimaethon.Runtime.UI
             EventManager.Instance.AddHandler<Vector2Int,int>(GameEvents.OnItemExplosion, HandleItemExplosion);
             EventManager.Instance.AddHandler(GameEvents.OnLevelCompleted, () =>
             {
-                _boosterCanvas.enabled = true;
-                levelCompletePanel.SetActive(true);
+                if (_boosterCanvas != null)
+                    _boosterCanvas.enabled = true;
+                if (levelCompletePanel != null)
+                    levelCompletePanel.SetActive(true);
             });
         }
         private void OnDisable()
@@ -88,8 +90,10 @@ namespace Rimaethon.Runtime.UI
         }
         private void HandleNoMovesLeft()
         {
-            _boosterCanvas.enabled = true;
-            noMovesLeftPanel.SetActive(true);
+            if (_boosterCanvas != null)
+                _boosterCanvas.enabled = true;
+            if (noMovesLeftPanel != null)
+                noMovesLeftPanel.SetActive(true);
         }
 
         private void SetUIPosition(RectTransform uiElement,Vector3 position)
