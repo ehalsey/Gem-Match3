@@ -15,8 +15,15 @@ namespace Rimaethon.Runtime.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if(!Button.isActiveAndEnabled)
+            Debug.Log($"[UIButton] OnPointerClick received on {gameObject.name}");
+            Debug.Log($"[UIButton] Button null? {Button == null}, isActiveAndEnabled: {(Button != null ? Button.isActiveAndEnabled.ToString() : "N/A")}, interactable: {(Button != null ? Button.interactable.ToString() : "N/A")}");
+
+            if(Button == null || !Button.interactable)
+            {
+                Debug.LogWarning($"[UIButton] Button {gameObject.name} is null or not interactable, ignoring click");
                 return;
+            }
+            Debug.Log($"[UIButton] Calling DoOnClick on {gameObject.name}");
             DoOnClick();
         }
 
@@ -38,6 +45,13 @@ namespace Rimaethon.Runtime.UI
         {
             Button = GetComponent<Button>();
             RectTransform = GetComponent<RectTransform>();
+
+            // Ensure button is interactable by default
+            if (Button != null)
+            {
+                Button.interactable = true;
+                Debug.Log($"[UIButton] Awake - {gameObject.name} Button set to interactable");
+            }
         }
 
         protected virtual void OnEnable()
