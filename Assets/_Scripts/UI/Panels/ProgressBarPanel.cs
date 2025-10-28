@@ -103,6 +103,11 @@ namespace _Scripts.UI.Panels
         }
         private void GetRemainingTime(long currentTime)
         {
+            if (_eventData == null) // FIX: Null check to prevent crash
+            {
+                gameObject.SetActive(false);
+                return;
+            }
             TimeSpan timeSpan = TimeSpan.FromSeconds(currentTime-_eventData.eventStartUnixTime + _eventData.eventDuration);
             if (timeSpan.TotalSeconds <= 0)
             {

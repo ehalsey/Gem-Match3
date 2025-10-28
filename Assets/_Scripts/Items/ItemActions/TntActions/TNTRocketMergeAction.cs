@@ -30,7 +30,8 @@ namespace Scripts.BoosterActions.MergeActions
             _board=board;
             _tntRocketExplosionEffect = ObjectPool.Instance.GetTntRocketMergeParticleEffect(LevelGrid.Instance.GetCellCenterWorld(_position2));
             _tntRocketMergeParticleEffect = _tntRocketExplosionEffect.GetComponent<TntRocketMergeParticleEffect>();
-            _audioSource=AudioManager.Instance.PlaySFX(SFXClips.MergeRotatingSound,true);
+            if (AudioManager.Instance != null) // FIX: Null check to prevent crash
+                _audioSource=AudioManager.Instance.PlaySFX(SFXClips.MergeRotatingSound,true);
             _tntRocketMergeParticleEffect.InitializeEffect(ParticleEffectDuration);
             _board.Cells[_position1.x,_position1.y].SetIsLocked(true);
             _board.Cells[_position2.x,_position2.y].SetIsLocked(true);
@@ -78,7 +79,8 @@ namespace Scripts.BoosterActions.MergeActions
             }
             if (!_isActionsInitialized)
             {
-                _audioSource.Stop();
+                if (_audioSource != null) // FIX: Null check to prevent crash
+                    _audioSource.Stop();
                  InitializeRockets();
                 _board.Cells[_position1.x,_position1.y].SetIsLocked(false);
                 _board.Cells[_position2.x,_position2.y].SetIsLocked(false);

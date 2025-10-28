@@ -21,7 +21,6 @@ namespace _Scripts.Data_Classes
             CellTypeMatrix = new CellType[Width, Height];
         }
 
-#if UNITY_EDITOR
         private CellType DrawCell(Rect rect, CellType value)
         {
             if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
