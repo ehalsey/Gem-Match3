@@ -111,6 +111,7 @@ namespace _Scripts.Core
                 _matchChecker.CheckMatch(!item1.IsBooster ? pos2 : pos1);
                 item1.OnSwap(item1,item2);
                item2.OnSwap(item2,item1);
+               Debug.Log("[InputHandler] Booster swap detected - decrementing move count by 1");
                EventManager.Instance.Broadcast<int>(GameEvents.OnMoveCountChanged,-1);
 
             }
@@ -127,6 +128,7 @@ namespace _Scripts.Core
                 }
                 else
                 {
+                    Debug.Log("[InputHandler] Valid match swap detected - decrementing move count by 1");
                     EventManager.Instance.Broadcast<int>(GameEvents.OnMoveCountChanged,-1);
                 }
             }
@@ -197,6 +199,7 @@ namespace _Scripts.Core
                 _board.GetItem(_clickPos).OnClick(_board,_clickPos);
                 if (_board.GetItem(_clickPos).IsBooster)
                 {
+                    Debug.Log("[InputHandler] Booster clicked directly - decrementing move count by 1");
                     EventManager.Instance.Broadcast<int>(GameEvents.OnMoveCountChanged,-1);
                 }
 

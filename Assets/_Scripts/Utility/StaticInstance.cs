@@ -58,8 +58,12 @@ namespace Rimaethon.Scripts.Utility
             {
                 if (Instance != null && Instance != this)
                 {
-                    Debug.LogWarning($"Instance of type {typeof(T)} already exists. Destroying {gameObject.name}.");
-                    Destroy(gameObject);
+                    Debug.LogWarning($"[Singleton] Instance of type {typeof(T)} already exists ({Instance.gameObject.name}). Destroying OLD instance and replacing with new one ({gameObject.name}).");
+                    // Destroy the OLD instance, not the new one!
+                    var oldInstance = Instance as MonoBehaviour;
+                    Instance = instance; // Set new instance FIRST
+                    if (oldInstance != null)
+                        Destroy(oldInstance.gameObject);
                 }
                 else
                 {
